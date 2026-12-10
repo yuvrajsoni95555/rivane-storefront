@@ -7,7 +7,10 @@ function loadClerk(){
  const here=new URL('account.html',location.href).href; // relative, so it also works under /rivane-storefront/ on GitHub Pages
  return add(`https://${frontendApi}/npm/@clerk/ui@1/dist/ui.browser.js`)
   .then(()=>add(`https://${frontendApi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,{'data-clerk-publishable-key':key}))
-  .then(()=>window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},signInUrl:here,signUpUrl:here+'#sign-up',signInFallbackRedirectUrl:here,signUpFallbackRedirectUrl:here,afterSignOutUrl:here}))
+  .then(()=>window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},signInUrl:here,signUpUrl:here+'#sign-up',signInFallbackRedirectUrl:here,signUpFallbackRedirectUrl:here,afterSignOutUrl:here,
+   // Match the RIVANE look and show the brand name instead of the Clerk app id.
+   appearance:{variables:{colorPrimary:'#0b0b0a',borderRadius:'0px',fontFamily:"'DM Sans', system-ui, sans-serif"},elements:{cardBox:{boxShadow:'none',border:'1px solid #deded9'},card:{boxShadow:'none'}}},
+   localization:{signIn:{start:{title:'Sign in to RIVANE',subtitle:'Welcome back. Please sign in to continue.'}},signUp:{start:{title:'Create your RIVANE account',subtitle:'It takes less than a minute.'}}}}))
   .then(()=>window.Clerk);
 }
 (async()=>{
@@ -24,7 +27,7 @@ function loadClerk(){
    root.querySelector('#sign-out').addEventListener('click',()=>clerk.signOut({redirectUrl:location.href.split('#')[0]}));
   }else{
    const signUp=location.hash==='#sign-up';
-   root.innerHTML=`${intro(signUp?'CREATE<br><em>ACCOUNT.</em>':'SIGN<br><em>IN.</em>',signUp?'Join RIVANE to save your details and follow your orders.':'Welcome back. Sign in to see your account.')}<div id="clerk-auth" class="clerk-mount"></div>`;
+   root.innerHTML=`<div class="account-auth">${intro(signUp?'CREATE<br><em>ACCOUNT.</em>':'SIGN<br><em>IN.</em>',signUp?'Join RIVANE to save your details and follow your orders.':'Welcome back. Sign in to see your account.')}<div id="clerk-auth" class="clerk-mount"></div></div>`;
    const el=root.querySelector('#clerk-auth');signUp?clerk.mountSignUp(el):clerk.mountSignIn(el);
   }
  };
