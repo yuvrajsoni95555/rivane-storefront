@@ -25,6 +25,20 @@ No build step or dependency installation is required. The supplied official RIVA
 - Mobile navigation, dialog/drawer keyboard primitives, reduced-motion styling
 - Clear separation of unconfigured checkout and non-verified product details
 - Initial database architecture and environment template
+- One shared catalogue (`catalog.js`) for every page, with corrupt-storage protection, a 10-per-size bag limit and cross-tab bag/wishlist sync
+- Shop search, colour filters and sort, kept in the URL (`shop.html?q=black&color=green`)
+- Product page quantity selector, wishlist heart, share link, keyboard gallery and "You may also like"
+- Recently viewed pieces on the empty bag page
+- Checkout with an Indian state list that places a **demo order** (stored only in the browser, no payment) and a confirmation page with the order summary
+- Motion layer (`motion.js`, `motion.css`): page and card-to-product morphs (View Transitions), split-word headings, scroll reveals, parallax, scroll progress, magnetic buttons and an add-to-bag flight. Fully off for visitors who prefer reduced motion
+- `404.html` for GitHub Pages
+
+## Tests
+
+```powershell
+node --test test/
+```
+
 
 ## Production configuration still required
 

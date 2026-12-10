@@ -7,3 +7,10 @@ node_modules/
 *.db
 *.db-*
 .DS_Store
+data/audit.log
+*.tmp
+
+.vercel
+.env*
+
+.env*

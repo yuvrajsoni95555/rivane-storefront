@@ -1,61 +1,61 @@
-/* RIVANE demonstration storefront. Replace catalog data with verified product records before launch. */
-const products = [
-  {id:'rvn-001',name:'The Core Tee',fit:'regular',color:'Onyx',price:749,tone:'#d7d4ca',shirt:'#171717',angle:'-8deg',mark:'NEW / RVN-001',description:'A clean everyday crew designed as a demonstration product. Replace its copy, imagery, fabric details, and inventory with verified catalog data.'},
-  {id:'rvn-002',name:'The Fold Tee',fit:'oversized',color:'Oat',price:849,tone:'#555550',shirt:'#e7e2d4',angle:'7deg',mark:'NEW / RVN-002',description:'A relaxed silhouette concept for the first RIVANE collection. This is clearly labeled demo data, not a verified garment specification.'},
-  {id:'rvn-003',name:'The Signal Tee',fit:'regular',color:'Ink',price:899,tone:'#b7b5ab',shirt:'#30312f',angle:'-4deg',mark:'RVN / 003',description:'A minimal graphic-direction study for the RIVANE catalogue demonstration. Product attributes await business-approved source information.'},
-  {id:'rvn-004',name:'The Frame Tee',fit:'oversized',color:'Stone',price:949,tone:'#2d2e2c',shirt:'#c9c6bd',angle:'6deg',mark:'RVN / 004',description:'A proportion-led oversized T-shirt concept. It has placeholder imagery and should be replaced through product management before launch.'},
-  {id:'rvn-005',name:'The Studio Tee',fit:'regular',color:'Clay',price:799,tone:'#c8c1b5',shirt:'#55504a',angle:'-7deg',mark:'RVN / 005',description:'A versatile colour study in the RIVANE demo collection. No discounts, stock position, or fabric claims are presented as verified.'}
-];
-// Image pairs supplied by the owner; prices and sizing remain demonstration data.
-const lookbook = [
-  {name:'The Textured Zip Polo',color:'Black',model:'04',flat:'01'},
-  {name:'The Contrast Polo',color:'Green',model:'02',flat:'06'},
-  {name:'The Contrast Collar Polo',color:'Black',model:'05',flat:'08'},
-  {name:'The Colourblock Zip',color:'Burgundy',model:'03',flat:'09'},
-  {name:'The Textured Polo',color:'Brown',model:'10',flat:'07'}
-];
-products.forEach((p,i)=>Object.assign(p,lookbook[i],{description:'A RIVANE product presentation. Details and specifications will be confirmed by the brand.'}));
-const money = value => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(value);
-const $ = selector => document.querySelector(selector);
-const $$ = selector => [...document.querySelectorAll(selector)];
-let cart = JSON.parse(localStorage.getItem('rivane-cart') || '[]');
-let wishlist = JSON.parse(localStorage.getItem('rivane-wishlist') || '[]');
-let activeFilter = 'all'; let activeSort = 'featured'; let dialogProduct = null; let selectedSize = 'L';
+/* RIVANE homepage. Catalogue, bag and wishlist come from catalog.js. */
+const $=selector=>document.querySelector(selector);
+const $$=selector=>[...document.querySelectorAll(selector)];
+let activeSort='featured';
 
-function productCard(product, index = 0) {
-  const wished = wishlist.includes(product.id);
-  return `<article class="product-card" style="animation-delay:${index * 70}ms"><div class="product-image photo-product" data-detail="${product.id}" role="button" tabindex="0" aria-label="View ${product.name}"><img src="assets/look-${product.model}.webp" alt="Model wearing ${product.name}" loading="lazy" decoding="async"><img class="alternate" src="assets/look-${product.flat}.webp" alt="" loading="lazy" decoding="async"><span class="product-tools"><button class="round-tool ${wished?'active':''}" type="button" data-wishlist="${product.id}" aria-label="Save ${product.name}">${wished?'♥':'♡'}</button></span><button class="quick-add" type="button" data-detail="${product.id}">View product</button></div><div class="product-meta"><div><div class="product-name">${product.name}</div><div class="product-sub">${product.color} · ${product.id==='rvn-001'?'Polo':'Demo product'}</div></div><div class="product-price">${money(product.price)}<small>Price to be confirmed</small></div></div></article>`;
+function productCard(p){
+ const wished=wishlist.includes(p.id);
+ return `<article class="product-card"><div class="product-image photo-product" data-detail="${p.id}" role="link" tabindex="0" aria-label="View ${p.name}"><img src="${p.image}" alt="Model wearing ${p.name}" loading="lazy" decoding="async"><img class="alternate" src="${p.flat}" alt="" loading="lazy" decoding="async"><span class="product-tools"><button class="round-tool ${wished?'active':''}" type="button" data-wishlist="${p.id}" aria-pressed="${wished}" aria-label="${wished?'Remove':'Save'} ${p.name} ${wished?'from':'to'} wishlist">${wished?'♥':'♡'}</button></span><button class="quick-add" type="button" data-detail="${p.id}">View product</button></div><div class="product-meta"><div><div class="product-name">${p.name}</div><div class="product-sub">${p.color} · ${productKind(p)}</div></div><div class="product-price">${money(p.price)}<small>Price to be confirmed</small></div></div></article>`;
 }
-function renderCatalogues() {
-  $('#featured-grid').innerHTML = products.slice(0,3).map(productCard).join('');
-  let list = activeFilter === 'all' ? [...products] : products.filter(p=>p.fit === activeFilter);
-  if(activeSort === 'low') list.sort((a,b)=>a.price-b.price); if(activeSort === 'high') list.sort((a,b)=>b.price-a.price);
-  $('#catalogue-grid').innerHTML = list.length ? list.map(productCard).join('') : '<div class="empty-state"><h3>No pieces found.</h3><p>Try another edit.</p></div>';
+function renderCatalogues(){
+ $('#featured-grid').innerHTML=products.slice(0,3).map(productCard).join('');
+ const list=[...products];if(activeSort==='low')list.sort((a,b)=>a.price-b.price);if(activeSort==='high')list.sort((a,b)=>b.price-a.price);
+ $('#catalogue-grid').innerHTML=list.map(productCard).join('');
 }
-function persist(){localStorage.setItem('rivane-cart',JSON.stringify(cart));localStorage.setItem('rivane-wishlist',JSON.stringify(wishlist));}
-function product(id){return products.find(p=>p.id===id);}
-function updateCounts(){const quantity=cart.reduce((sum,item)=>sum+item.quantity,0);$$('[data-cart-count]').forEach(el=>el.textContent=quantity);$$('[data-wishlist-count]').forEach(el=>el.textContent=wishlist.length);}
-function toast(message){const el=$('[data-toast]');el.textContent=message;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
-function addToCart(id,size){if(!['L','XL','XXL'].includes(size)){window.location.href=`product.html?id=${encodeURIComponent(id)}`;return;}const found=cart.find(item=>item.id===id&&item.size===size);if(found)found.quantity+=1;else cart.push({id,size,quantity:1});persist();updateCounts();renderCart();toast(`${product(id).name} added to your bag`);}
-function toggleWish(id){wishlist=wishlist.includes(id)?wishlist.filter(item=>item!==id):[...wishlist,id];persist();updateCounts();renderCatalogues();renderWishlist();toast(wishlist.includes(id)?'Saved to your wishlist':'Removed from wishlist');}
-function emptyState(title,copy,action){return `<div class="empty-state"><h3>${title}</h3><p>${copy}</p>${action?`<button type="button" data-empty-action="${action}">Explore pieces</button>`:''}</div>`;}
-function renderCart(){const container=$('#cart-items');if(!cart.length){container.innerHTML=emptyState('Your bag is waiting.','Start with a piece that earns repeat wear.','shop');$('[data-cart-total]').textContent=money(0);return;}container.innerHTML=cart.map(item=>{const p=product(item.id);return `<article class="bag-item"><div class="bag-thumb" style="background-image:url('assets/look-${p.flat}.webp');background-size:cover;background-position:center"></div><div class="bag-info"><h3>${p.name}</h3><p>${p.color} / ${item.size} / ${money(p.price)} · Price to be confirmed</p><div class="qty"><button data-quantity="${p.id}|${item.size}|-1" aria-label="Decrease quantity">−</button><span>${item.quantity}</span><button data-quantity="${p.id}|${item.size}|1" aria-label="Increase quantity">+</button></div></div><button class="remove-button" data-remove="${p.id}|${item.size}">Remove</button></article>`;}).join('');$('[data-cart-total]').textContent=money(cart.reduce((total,item)=>total+product(item.id).price*item.quantity,0));}
-function renderWishlist(){const container=$('#wishlist-items');if(!wishlist.length){container.innerHTML=emptyState('Nothing saved yet.','Keep the pieces that stay on your mind.','shop');return;}container.innerHTML=wishlist.filter(id=>product(id)).map(id=>{const p=product(id);return `<article class="bag-item"><div class="bag-thumb" style="background-image:url('assets/look-${p.flat}.webp');background-size:cover;background-position:center"></div><div class="bag-info"><h3>${p.name}</h3><p>${p.color} / ${money(p.price)} · Price to be confirmed</p><button class="remove-button" data-add="${p.id}">Choose size</button></div><button class="remove-button" data-wishlist="${p.id}">Remove</button></article>`}).join('');}
-function showDialog(id){window.location.href=`product.html?id=${encodeURIComponent(id)}`;}
-function renderDialog(){const p=dialogProduct;$('#dialog-content').innerHTML=`<div class="dialog-product"><div class="dialog-image" style="--tone:${p.tone};--shirt:${p.shirt}"></div><div class="dialog-info"><p class="eyebrow">RIVANE / DEMO PRODUCT</p><h2>${p.name}</h2><p class="dialog-price">${money(p.price)} <small>Demo price</small></p><p>${p.description}</p><p class="eyebrow">Colour — ${p.color}</p><div class="color-row"><button class="choice selected" aria-label="${p.color}" style="background:${p.shirt}"></button></div><p class="eyebrow">Select size</p><div class="size-row">${['L','XL','XXL'].map(size=>`<button class="choice ${size===selectedSize?'selected':''}" data-size="${size}">${size}</button>`).join('')}</div><button class="button button--dark button--full" data-dialog-add="${p.id}">Add to bag <span>↗</span></button><p class="product-sub">Stock quantities have not yet been confirmed.</p></div></div>`;}
-function setPanel(panel,open){$(panel).classList.toggle('open',open);$(panel).setAttribute('aria-hidden',String(!open));$('[data-overlay]').classList.toggle('show',open);document.body.style.overflow=open?'hidden':'';}
-function openShop(){setPanel('[data-cart-drawer]',false);setPanel('[data-wishlist-drawer]',false);document.querySelector('#shop').scrollIntoView({behavior:'smooth'});}
+function emptyState(title,copy){return `<div class="empty-state"><h3>${title}</h3><p>${copy}</p><button type="button" data-empty-action>Explore pieces</button></div>`;}
+const thumb=p=>`<div class="bag-thumb" style="background-image:url('${p.flat}');background-size:cover;background-position:center"></div>`;
+function renderCart(){
+ const container=$('#cart-items');
+ container.innerHTML=cart.length?cart.map(item=>{const p=findProduct(item.id);return `<article class="bag-item">${thumb(p)}<div class="bag-info"><h3>${p.name}</h3><p>${p.color} / ${item.size} / ${money(p.price)} · Price to be confirmed</p><div class="qty"><button type="button" data-quantity="${p.id}|${item.size}|-1" aria-label="Decrease quantity">−</button><span>${item.quantity}</span><button type="button" data-quantity="${p.id}|${item.size}|1" aria-label="Increase quantity" ${item.quantity>=MAX_QTY?'disabled':''}>+</button></div></div><button type="button" class="remove-button" data-quantity="${p.id}|${item.size}|remove">Remove</button></article>`;}).join(''):emptyState('Your bag is waiting.','Start with a piece that earns repeat wear.');
+ $('[data-cart-total]').textContent=money(subtotal());
+}
+function renderWishlist(){
+ $('#wishlist-items').innerHTML=wishlist.length?wishlist.map(findProduct).map(p=>`<article class="bag-item">${thumb(p)}<div class="bag-info"><h3>${p.name}</h3><p>${p.color} / ${money(p.price)} · Price to be confirmed</p><a class="remove-button" href="product.html?id=${p.id}">Choose size</a></div><button type="button" class="remove-button" data-wishlist="${p.id}">Remove</button></article>`).join(''):emptyState('Nothing saved yet.','Keep the pieces that stay on your mind.');
+}
+function renderAll(){save();renderCatalogues();renderCart();renderWishlist();}
+const panels='.drawer,.search-panel,.mobile-menu';
+function closePanels(){$$(panels).forEach(el=>{el.classList.remove('open');el.setAttribute('aria-hidden','true');});$('[data-overlay]').classList.remove('show');document.body.style.overflow='';}
+function openPanel(selector){closePanels();const el=$(selector);el.classList.add('open');el.setAttribute('aria-hidden','false');$('[data-overlay]').classList.add('show');document.body.style.overflow='hidden';}
+function openShop(){closePanels();$('#shop').scrollIntoView({behavior:'smooth'});}
 
 document.addEventListener('click',event=>{
-  const action=event.target.closest('[data-add],[data-wishlist],[data-detail],[data-quantity],[data-remove],[data-size],[data-dialog-add],[data-empty-action]');
-  if(action){if(action.dataset.add)addToCart(action.dataset.add);if(action.dataset.wishlist)toggleWish(action.dataset.wishlist);if(action.dataset.detail && !event.target.closest('[data-wishlist],[data-add]'))showDialog(action.dataset.detail);if(action.dataset.quantity){const [id,size,change]=action.dataset.quantity.split('|');const item=cart.find(i=>i.id===id&&i.size===size);item.quantity+=Number(change);if(item.quantity<1)cart=cart.filter(i=>i!==item);persist();updateCounts();renderCart();}if(action.dataset.remove){const [id,size]=action.dataset.remove.split('|');cart=cart.filter(i=>!(i.id===id&&i.size===size));persist();updateCounts();renderCart();toast('Removed from your bag');}if(action.dataset.size){selectedSize=action.dataset.size;renderDialog();}if(action.dataset.dialogAdd){addToCart(action.dataset.dialogAdd,selectedSize);$('[data-product-dialog]').close();}if(action.dataset.emptyAction)openShop();return;}
-  if(event.target.closest('[data-cart-open]'))setPanel('[data-cart-drawer]',true);if(event.target.closest('[data-cart-close]'))setPanel('[data-cart-drawer]',false);if(event.target.closest('[data-wishlist-open]'))setPanel('[data-wishlist-drawer]',true);if(event.target.closest('[data-wishlist-close]'))setPanel('[data-wishlist-drawer]',false);if(event.target.closest('[data-search-open]')){setPanel('[data-search-panel]',true);setTimeout(()=>$('#search-input').focus(),400);}if(event.target.closest('[data-search-close]'))setPanel('[data-search-panel]',false);if(event.target.closest('[data-overlay]'))$$('.drawer,.search-panel,.mobile-menu').forEach(el=>el.classList.remove('open')),$('[data-overlay]').classList.remove('show'),document.body.style.overflow='';if(event.target.closest('[data-dialog-close]'))$('[data-product-dialog]').close();
-  if(event.target.closest('[data-menu-toggle]')){const menu=$('[data-mobile-menu]');const open=!menu.classList.contains('open');menu.classList.toggle('open',open);menu.setAttribute('aria-hidden',String(!open));$('[data-overlay]').classList.toggle('show',open);document.body.style.overflow=open?'hidden':'';}if(event.target.closest('[data-menu-link]')){$('[data-mobile-menu]').classList.remove('open');$('[data-mobile-menu]').setAttribute('aria-hidden','true');$('[data-overlay]').classList.remove('show');document.body.style.overflow='';}if(event.target.closest('[data-checkout]'))window.location.href='cart.html';
+ const t=event.target;
+ const wish=t.closest('[data-wishlist]');
+ if(wish){const saved=toggleWishlist(wish.dataset.wishlist);renderCatalogues();renderWishlist();toast(saved?'Saved to your wishlist':'Removed from wishlist');return;}
+ const detail=t.closest('[data-detail]');
+ if(detail){location.href=`product.html?id=${encodeURIComponent(detail.dataset.detail)}`;return;}
+ const qty=t.closest('[data-quantity]');
+ if(qty){const [id,size,change]=qty.dataset.quantity.split('|');changeQuantity(id,size,change);renderCart();if(change==='remove')toast('Removed from your bag');return;}
+ if(t.closest('[data-empty-action]'))return openShop();
+ if(t.closest('[data-cart-open]'))return openPanel('[data-cart-drawer]');
+ if(t.closest('[data-wishlist-open]'))return openPanel('[data-wishlist-drawer]');
+ if(t.closest('[data-search-open]')){openPanel('[data-search-panel]');setTimeout(()=>$('#search-input').focus(),400);return;}
+ if(t.closest('[data-menu-toggle]')){const open=!$('[data-mobile-menu]').classList.contains('open');return open?openPanel('[data-mobile-menu]'):closePanels();}
+ if(t.closest('[data-cart-close],[data-wishlist-close],[data-search-close],[data-overlay],[data-menu-link]'))return closePanels();
+ if(t.closest('[data-checkout]'))location.href='cart.html';
 });
-document.addEventListener('keydown',event=>{const card=event.target.closest('[data-detail]');if(card && (event.key==='Enter'||event.key===' ')){event.preventDefault();showDialog(card.dataset.detail);}});
-$$('.filter').forEach(button=>button.addEventListener('click',()=>{activeFilter=button.dataset.filter;$$('.filter').forEach(b=>b.classList.toggle('active',b===button));renderCatalogues();}));
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape')return closePanels();
+ const card=event.target.closest('.product-image[data-detail]');
+ if(card&&event.target===card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();location.href=`product.html?id=${encodeURIComponent(card.dataset.detail)}`;}
+});
 $('#sort-select').addEventListener('change',event=>{activeSort=event.target.value;renderCatalogues();});
-$('#search-input').addEventListener('input',event=>{const value=event.target.value.trim().toLowerCase();$('#search-results').innerHTML=value?products.filter(p=>(p.name+' '+p.color).toLowerCase().includes(value)).map(p=>`<button class="search-result" data-detail="${p.id}"><span>${p.name} <small>${p.color} · Price to be confirmed</small></span><strong>${money(p.price)}</strong></button>`).join('') || '<div class="empty-state"><h3>No result yet.</h3><p>Try another search.</p></div>':'';});
-$('#newsletter-form').addEventListener('submit',event=>{event.preventDefault();$('[data-newsletter-message]').textContent='Newsletter signup is not connected yet. No email was saved.';});
-window.addEventListener('scroll',()=>$('#site-header').classList.toggle('scrolled',window.scrollY>70));
-$('#year').textContent=new Date().getFullYear();renderCatalogues();renderCart();renderWishlist();updateCounts();
+$('#search-input').addEventListener('input',event=>{
+ const q=event.target.value.trim().toLowerCase();
+ const hits=products.filter(p=>(p.name+' '+p.color).toLowerCase().includes(q));
+ $('#search-results').innerHTML=!q?'':hits.length?hits.map(p=>`<button type="button" class="search-result" data-detail="${p.id}"><span>${p.name} <small>${p.color} · Price to be confirmed</small></span><strong>${money(p.price)}</strong></button>`).join('')+`<a class="search-result search-all" href="shop.html?q=${encodeURIComponent(q)}">See all results in the shop ↗</a>`:'<div class="empty-state"><h3>No result yet.</h3><p>Try another search.</p></div>';
+});
+$('#search-input').addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.value.trim())location.href=`shop.html?q=${encodeURIComponent(event.target.value.trim())}`;});
+window.addEventListener('scroll',()=>$('#site-header').classList.toggle('scrolled',window.scrollY>70),{passive:true});
+document.addEventListener('rivane:sync',renderAll);
+$('#year').textContent=new Date().getFullYear();renderAll();

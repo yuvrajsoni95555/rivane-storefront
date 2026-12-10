@@ -1,0 +1,14 @@
+{
+  "name": "rivane-storefront",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

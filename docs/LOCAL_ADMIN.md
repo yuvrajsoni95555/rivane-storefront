@@ -1,9 +1,21 @@
-# Local administration: development foundation
+# RIVANE admin
 
-This server is a local-only development foundation, not a production commerce backend. It supports password-protected catalogue records with price in paise, stock, publish state and a basic audit record. Admin catalogue records are not yet connected to the demonstration storefront. Orders, checkout, customer accounts, images, payment, shipping, refunds, roles, database backups and production security are not implemented.
+The live site runs on Vercel at https://rivane.vercel.app. The admin panel is at **/admin** (hidden from search engines, not linked from the site).
 
-Use Node.js with `node:sqlite` support. Set a unique admin password in your terminal session (at least 16 characters) and an absolute path for a local SQLite database outside the public site folder, then run `node server.mjs`. Do not share or commit the password. The server listens only on `127.0.0.1:8767` by default. Open `/admin.html` on that server. Sessions last one hour or until the server restarts. The static demo server does not serve these APIs.
+## How it works
+- `api/handler.js` (Vercel function) serves the admin API, `data/site.js`, `robots.txt`, `sitemap.xml` and uploaded images (`/media/...`).
+- Content (products, blog, SEO, settings) and uploads live in the project's private Vercel Blob store. Saves go live within about a minute; no redeploy needed.
+- `lib/admin.mjs` holds validation, sessions and the routes, shared by the Vercel function and the local server.
 
-Run the automated local test with `node --test test/server.test.mjs`. The test creates a temporary database and does not access business data.
+## Admin password
+Set once (at least 16 characters), then redeploy:
 
-Before commercial use: connect and validate catalogue and inventory end to end; implement secure established authentication and authorization, checkout, server-side pricing, transactions and order records; configure payments, taxes and shipping; complete privacy, legal, accessibility and security review; and perform real browser tests. Do not expose the local server publicly.
+    vercel env add RIVANE_ADMIN_PASSWORD production --sensitive
+    vercel deploy --prod
+
+Changing the password signs out every session.
+
+## Local preview
+    $env:RIVANE_ADMIN_PASSWORD='your-local-password-16+'; node server.mjs
+
+Opens http://127.0.0.1:8767/ and /admin, using `data/content.json` on disk. `node server.mjs --publish` regenerates the static copies (`data/site.js`, page titles, `lib/static-images.mjs`); run it after adding images to `assets/`.

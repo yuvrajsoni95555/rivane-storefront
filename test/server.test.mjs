@@ -1,26 +1,54 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, cp, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-test('local admin protects and persists catalogue records',async t=>{
+// Runs the admin server against a temporary copy of the site so real content is never touched.
+test('admin protects, validates and publishes site content',async t=>{
  const dir=await mkdtemp(path.join(os.tmpdir(),'rivane-test-'));
- const port=18677;const base=`http://127.0.0.1:${port}`;
- const child=spawn(process.execPath,['server.mjs'],{cwd:process.cwd(),env:{...process.env,PORT:String(port),RIVANE_ADMIN_PASSWORD:'test-only-strong-password',RIVANE_DATABASE_PATH:path.join(dir,'test.sqlite')}});
+ await cp(process.cwd(),dir,{recursive:true,filter:src=>!/[\\/](\.git|node_modules|test)([\\/]|$)/.test(src.slice(process.cwd().length))});
+ const port=18677,base=`http://127.0.0.1:${port}`;
+ const child=spawn(process.execPath,['server.mjs'],{cwd:process.cwd(),env:{...process.env,PORT:String(port),RIVANE_ADMIN_PASSWORD:'test-only-strong-password',RIVANE_SITE_ROOT:dir}});
  t.after(()=>child.kill());
  let ready=false;for(let i=0;i<50;i++){try{await fetch(base);ready=true;break;}catch{await delay(100);}}assert.ok(ready,'server started');
- let response=await fetch(base+'/api/admin/products');assert.equal(response.status,401);
- response=await fetch(base+'/api/login',{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:JSON.stringify({password:'wrong'})});assert.equal(response.status,401);
- response=await fetch(base+'/api/login',{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:JSON.stringify({password:'test-only-strong-password'})});assert.equal(response.status,200);const cookie=response.headers.get('set-cookie').split(';')[0];
- const payload={id:'test-shirt',name:'Test shirt',price_paise:74900,stock:4,active:true};
- response=await fetch(base+'/api/admin/products',{method:'POST',headers:{'Content-Type':'application/json',Origin:'http://untrusted.example',Cookie:cookie},body:JSON.stringify(payload)});assert.equal(response.status,403);
- response=await fetch(base+'/api/admin/products',{method:'POST',headers:{'Content-Type':'application/json',Origin:base,Cookie:cookie},body:JSON.stringify({...payload,stock:-1})});assert.equal(response.status,400);
- response=await fetch(base+'/api/admin/products',{method:'POST',headers:{'Content-Type':'application/json',Origin:base,Cookie:cookie},body:JSON.stringify(payload)});assert.equal(response.status,200);
- response=await fetch(base+'/api/products');assert.deepEqual((await response.json()).map(p=>p.id),['test-shirt']);
- response=await fetch(base+'/server.mjs');assert.equal(response.status,404);
- response=await fetch(base+'/api/logout',{method:'POST',headers:{'Content-Type':'application/json',Origin:base,Cookie:cookie},body:'{}'});assert.equal(response.status,200);
- response=await fetch(base+'/api/admin/products',{headers:{Cookie:cookie}});assert.equal(response.status,401);
+ const post=(url,body,headers={})=>fetch(base+url,{method:'POST',headers:{'Content-Type':'application/json',Origin:base,...headers},body:JSON.stringify(body)});
+
+ assert.equal((await fetch(base+'/api/admin/content')).status,401);
+ assert.equal((await post('/api/login',{password:'wrong'})).status,401);
+ const login=await post('/api/login',{password:'test-only-strong-password'});assert.equal(login.status,200);
+ const cookie=login.headers.get('set-cookie').split(';')[0];
+ const content=await (await fetch(base+'/api/admin/content',{headers:{Cookie:cookie}})).json();
+ const put=(body,origin=base)=>fetch(base+'/api/admin/content',{method:'PUT',headers:{'Content-Type':'application/json',Origin:origin,Cookie:cookie},body:JSON.stringify(body)});
+
+ assert.equal((await put(content,'http://untrusted.example')).status,403);
+ const bad=await put({...content,products:[{...content.products[0],name:'<script>x</script>'}]});
+ assert.equal(bad.status,400);assert.match((await bad.json()).error,/cannot contain/);
+ assert.equal((await put({...content,posts:[...content.posts,{...content.posts[0]}]})).status,400,'duplicate slug refused');
+ assert.equal((await put({...content,products:[{...content.products[0],image:'../server.mjs'}]})).status,400,'image outside assets refused');
+
+ const next=structuredClone(content);
+ next.settings.siteUrl='https://example.test';next.settings.email='hello@example.test';
+ next.seo.pages.home.title='Test home title';
+ next.posts.push({slug:'draft-post',title:'Draft',excerpt:'',author:'',date:'2026-12-01',tags:[],cover:'',body:'Hello',seoTitle:'',seoDescription:'',published:false});
+ assert.equal((await put(next)).status,200);
+ const site=await readFile(path.join(dir,'data','site.js'),'utf8');
+ assert.match(site,/hello@example\.test/);assert.doesNotMatch(site,/draft-post/,'drafts stay private');
+ assert.match(await readFile(path.join(dir,'index.html'),'utf8'),/<title>Test home title<\/title>/);
+ const sitemap=await readFile(path.join(dir,'sitemap.xml'),'utf8');
+ assert.match(sitemap,/https:\/\/example\.test\/blog-post\.html\?slug=how-to-style/);assert.doesNotMatch(sitemap,/draft-post/);
+
+ const png=Buffer.from('89504e470d0a1a0a0000000d49484452','hex').toString('base64');
+ const up=await post('/api/admin/upload',{data:png},{Cookie:cookie});assert.equal(up.status,200);
+ assert.match((await up.json()).path,/^assets\/upload-[a-z0-9]+-[a-f0-9]{6}\.png$/);
+ assert.equal((await post('/api/admin/upload',{data:Buffer.from('not an image').toString('base64')},{Cookie:cookie})).status,400);
+
+ assert.equal((await fetch(base+'/server.mjs')).status,404);
+ assert.equal((await fetch(base+'/data/content.json')).status,404);
+ assert.equal((await fetch(base+'/data/site.js')).status,200);
+ const out=await post('/api/logout',{},{Cookie:cookie});assert.equal(out.status,200);assert.match(out.headers.get('set-cookie'),/Max-Age=0/);
+ assert.equal((await fetch(base+'/api/admin/content',{headers:{Cookie:'rivane_session=1.forged'}})).status,401);
+ assert.equal((await fetch(base+'/api/site.js')).status,200);
 });

@@ -1,0 +1,11 @@
+# Served by api/handler.js from Blob storage instead of static copies
+data/
+robots.txt
+sitemap.xml
+# Local-only tools and private files
+server.mjs
+test/
+docs/
+database/
+.env*
+*.tmp
