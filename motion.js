@@ -46,7 +46,7 @@
 
  /* Scroll progress and parallax, batched into one frame. */
  const bar=document.createElement('div');bar.className='scroll-progress';bar.setAttribute('aria-hidden','true');document.body.append(bar);
- const layers=[['.hero__object',.18,1],['.feature-photo',-.12,1.15]].flatMap(([sel,speed,scale])=>[...document.querySelectorAll(sel)].map(el=>{el.dataset.parallax='';el.style.setProperty('--ps',scale);return {el,speed};}));
+ const layers=[['.hero__object',.18,1],['.feature-photo',-.05,1]].flatMap(([sel,speed,scale])=>[...document.querySelectorAll(sel)].map(el=>{el.dataset.parallax='';el.style.setProperty('--ps',scale);return {el,speed};}));
  let ticking=false;
  function frame(){
   ticking=false;const max=root.scrollHeight-innerHeight;bar.style.transform=`scaleX(${max>0?scrollY/max:0})`;
