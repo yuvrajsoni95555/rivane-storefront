@@ -19,7 +19,7 @@ const parseBody=req=>new Promise((resolve,reject)=>{let data='';req.on('data',ch
 const getSession=req=>{const cookie=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('rivane_session='));const token=cookie?.slice('rivane_session='.length);const expiry=sessions.get(token);if(!expiry||expiry<Date.now()){sessions.delete(token);return false;}return true;};
 const digest=value=>createHash('sha256').update(value).digest();
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.otf':'font/otf'};
-const publicFiles=new Set(['index.html','shop.html','product.html','cart.html','about.html','admin.html','app.js','pages.js','admin.js','styles.css','pages.css','refinement.css','responsive.css','footer.css','admin.css']);
+const publicFiles=new Set(['index.html','shop.html','product.html','cart.html','about.html','checkout.html','info.html','confirmation-preview.html','admin.html','app.js','pages.js','experience.js','info.js','header.js','admin.js','styles.css','pages.css','experience.css','refinement.css','responsive.css','footer.css','admin.css']);
 let attempts=[];
 http.createServer(async(req,res)=>{try{
  const url=new URL(req.url,origin);
