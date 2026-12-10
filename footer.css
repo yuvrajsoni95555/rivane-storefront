@@ -1,0 +1,59 @@
+/* Reference-inspired footer: the brand logo remains the supplied artwork. */
+html body .rivane-footer h2:not(#rivane-font-override){font-family:'DM Sans',Arial,sans-serif!important}
+footer.rivane-footer{display:block;background:#080808;color:#f7f7f5;padding:0 4vw;font-family:'DM Sans',Arial,sans-serif}
+.rivane-footer__inner{max-width:1900px;margin:auto}.rivane-footer__masthead{min-height:150px;display:flex;align-items:center;gap:38px;border-bottom:1px solid #4b4b4b}.rivane-footer__logo{display:block;flex:none}.rivane-footer__logo img{display:block;width:clamp(165px,16vw,260px);height:auto;filter:brightness(0) invert(1)}.rivane-footer__tagline{border-left:1px solid #626262;padding:5px 0 5px 38px;display:grid;gap:7px}.rivane-footer__tagline strong{font-size:16px;letter-spacing:.2em;font-weight:600}.rivane-footer__tagline span{color:#c9c9c9;font-size:13px;letter-spacing:.11em}.rivane-footer__index{margin-left:auto;color:#858585;font-size:9px;letter-spacing:.16em;white-space:nowrap}
+.rivane-footer__main{display:grid;grid-template-columns:minmax(220px,2.1fr) minmax(110px,.8fr) minmax(110px,.9fr) minmax(150px,1.15fr) minmax(190px,1.35fr);gap:clamp(24px,3.5vw,70px);padding:55px 0 60px}.rivane-footer__main>*{min-width:0}.rivane-footer h2{font-size:12px!important;font-weight:600!important;letter-spacing:.13em!important;line-height:1.4;margin:0 0 20px;color:#fff}.rivane-footer p{font-size:14px;line-height:1.65;color:#bdbdbd;margin:0 0 18px;max-width:320px}.rivane-footer__intro h2:not(:first-child){margin-top:30px}.rivane-footer nav{display:flex;flex-direction:column;gap:13px}.rivane-footer nav h2{margin-bottom:7px}.rivane-footer nav a{color:#e8e8e8;text-decoration:none;font-size:14px;line-height:1.4}.rivane-footer nav a:hover,.rivane-footer__newsletter:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}.rivane-footer__newsletter{border-bottom:1px solid #898989;color:#fff;display:flex;justify-content:space-between;align-items:center;text-decoration:none;padding:10px 0;font-size:13px;max-width:300px}.rivane-footer__newsletter span{font-size:18px}.rivane-footer__contact p{overflow-wrap:anywhere}.rivane-footer__follow{border-left:1px solid #4b4b4b;padding-left:clamp(20px,2.5vw,50px)}.rivane-footer__soon{font-size:9px;letter-spacing:.12em;color:#969696}.rivane-footer__app{border:1px solid #626262;margin-top:36px;padding:17px;display:grid;gap:5px}.rivane-footer__app span{font-size:9px;letter-spacing:.12em;color:#aaa}.rivane-footer__app strong{font-size:13px;font-weight:500}.rivane-footer__bottom{border-top:1px solid #4b4b4b;display:flex;justify-content:space-between;gap:15px;padding:24px 0 30px;color:#aaa;font-size:10px;letter-spacing:.08em}.rivane-footer a:focus-visible{outline:2px solid #fff;outline-offset:5px}
+@media(max-width:1100px){.rivane-footer__main{grid-template-columns:2fr 1fr 1fr;gap:40px}.rivane-footer__follow{border-left:0;padding-left:0}.rivane-footer__index{display:none}}
+@media(max-width:700px){footer.rivane-footer{padding:0 20px}.rivane-footer__masthead{padding:35px 0;min-height:0;gap:20px;align-items:flex-start;flex-direction:column}.rivane-footer__logo img{width:170px}.rivane-footer__tagline{border-left:0;padding:0}.rivane-footer__tagline strong{font-size:13px}.rivane-footer__tagline span{font-size:12px}.rivane-footer__main{grid-template-columns:1fr 1fr;gap:35px 25px;padding:40px 0}.rivane-footer__intro,.rivane-footer__follow{grid-column:1/-1}.rivane-footer__contact{grid-column:1/-1}.rivane-footer__app{margin-top:20px}.rivane-footer__bottom{flex-wrap:wrap;font-size:9px}.rivane-footer__bottom span:first-child{flex-basis:100%}}
+@media(max-width:340px){.rivane-footer__main{grid-template-columns:1fr}.rivane-footer__intro,.rivane-footer__follow,.rivane-footer__contact{grid-column:auto}}
+
+/* Light off-white brand theme across storefront surfaces. */
+html:root{--paper:#faf9f5;--line:#d8d6cf;--ink:#11110f;--muted:#5c5c57}
+body,.products-section,.shop-section,.hero{background:#faf9f5;color:#11110f}
+.announcement{background:#f0efe9;color:#242421}.announcement__detail{color:#5c5c57}
+.site-header,.site-header.scrolled{color:#11110f;border-color:#d8d6cf}.site-header.scrolled{background:#faf9f5}.site-header .logo img{filter:brightness(0)}
+.site-header .wish-button b,.site-header .bag-button b{background:#11110f;color:#fff}
+.hero:after{background:linear-gradient(90deg,#faf9f5 0%,#faf9f5e8 35%,transparent 70%)}
+.hero .eyebrow,.hero .text-link{color:#11110f}.hero__lede{color:#42423e}.hero .button--light{background:#11110f;color:#fff}.hero-campaign-image{filter:none}
+.hero__scroll{color:#34342f}.hero__scroll span{background:#34342f}.model-note{color:#242421}.model-note span{color:#11110f;border-color:#555}
+.ticker{background:#eeede7;color:#11110f}.feature-story{background:#f1f0ea}.values{background:#efeee8;color:#11110f}.values .eyebrow{color:#11110f}.values__list{border-color:#c8c7bf}.values__list span,.values__list p{color:#55554f}
+.newsletter{background:#f0efe9;color:#11110f}.newsletter .eyebrow{color:#11110f}
+footer.rivane-footer{background:#faf9f5;color:#11110f}.rivane-footer__logo img{filter:brightness(0)}.rivane-footer__masthead,.rivane-footer__bottom{border-color:#cecdc6}.rivane-footer__tagline,.rivane-footer__follow{border-color:#cecdc6}.rivane-footer__tagline span,.rivane-footer p,.rivane-footer__bottom,.rivane-footer__app span,.rivane-footer__index,.rivane-footer__soon{color:#5a5a54}.rivane-footer h2,.rivane-footer nav a,.rivane-footer__newsletter{color:#11110f}.rivane-footer nav a:hover,.rivane-footer__newsletter:hover{color:#11110f}.rivane-footer__newsletter,.rivane-footer__app{border-color:#aaa9a1}.rivane-footer a:focus-visible{outline-color:#11110f}
+@media(max-width:720px){.hero:after{background:linear-gradient(180deg,#faf9f5 0%,#faf9f5f2 31%,#faf9f555 55%,transparent 80%)}.values__list article{border-color:#c8c7bf}}
+
+/* Black accents against an off-white foundation. */
+.announcement{background:#080808;color:#faf9f5}.announcement__detail{color:#d5d4ce}
+.values{background:#080808;color:#faf9f5}.values .eyebrow{color:#faf9f5}.values__list{border-color:#696963}.values__list span,.values__list p{color:#d3d2cb}
+footer.rivane-footer{background:#080808;color:#faf9f5}.rivane-footer__logo img{filter:brightness(0) invert(1)}.rivane-footer__masthead,.rivane-footer__bottom,.rivane-footer__tagline,.rivane-footer__follow{border-color:#696963}.rivane-footer__tagline span,.rivane-footer p,.rivane-footer__bottom,.rivane-footer__app span,.rivane-footer__index,.rivane-footer__soon{color:#d3d2cb}.rivane-footer h2,.rivane-footer nav a,.rivane-footer__newsletter{color:#faf9f5}.rivane-footer nav a:hover,.rivane-footer__newsletter:hover{color:#fff}.rivane-footer__newsletter,.rivane-footer__app{border-color:#85857d}.rivane-footer a:focus-visible{outline-color:#faf9f5}
+@media(max-width:720px){.values__list article{border-color:#696963}}
+
+/* Cinematic black hero, while the rest of the storefront stays off-white. */
+.hero{background:#080808;color:#faf9f5}
+.shop-section{background:#F1F0EA}
+.site-header:not(.scrolled){color:#faf9f5;border-color:#ffffff30}.site-header:not(.scrolled) .logo img{filter:brightness(0) invert(1)}.site-header:not(.scrolled) .wish-button b,.site-header:not(.scrolled) .bag-button b{background:#faf9f5;color:#080808}
+.hero:after{background:linear-gradient(90deg,#080808 0%,#080808eb 34%,#08080833 66%,transparent 85%)}
+.hero .eyebrow,.hero .text-link{color:#faf9f5}.hero__lede{color:#deded8}
+.hero .button--light{background:#faf9f5;color:#080808}.hero .button--light:hover{background:#e5e4dd}
+.hero__scroll{color:#e6e5df}.hero__scroll span{background:#e6e5df}
+.hero__object{overflow:hidden}.hero-campaign-image{filter:brightness(.82);transition:transform 1.2s cubic-bezier(.16,1,.3,1),filter 1.2s ease}.hero__object:hover .hero-campaign-image{transform:scale(1.025);filter:brightness(.92)}
+.model-note{z-index:2;color:#fff;text-shadow:0 1px 4px #000}.model-note span{color:#fff;border-color:#fff}
+@media(max-width:720px){.hero:after{background:linear-gradient(180deg,#080808 0%,#080808f2 38%,#08080844 65%,transparent 88%)}}
+@media(prefers-reduced-motion:reduce){.hero-campaign-image{transition:none}.hero__object:hover .hero-campaign-image{transform:none}}
+
+/* Shop section background requested by the brand owner. */
+.shop-section{background-color:#F1F0EA}
+
+/* Shop section background requested by the brand owner. */
+.shop-section{background-color:#FFFFFF;color:#11110f}
+
+/* Subtle, lightweight motion, with reduced-motion and touch fallbacks. */
+@media (prefers-reduced-motion: no-preference){
+ .hero__copy{animation:rivane-entrance .65s cubic-bezier(.16,1,.3,1) both}
+ .product-card .product-meta{transition:transform .3s ease}
+ .button span,.text-link span{display:inline-block;transition:transform .25s ease}
+ @media (hover:hover) and (pointer:fine){
+  .product-card:hover .product-meta{transform:translateY(-2px)}
+  .button:hover span,.text-link:hover span{transform:translate(3px,-3px)}
+ }
+}
+@keyframes rivane-entrance{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
