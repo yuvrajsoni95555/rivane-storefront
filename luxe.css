@@ -85,3 +85,12 @@ h1,h2{line-height:1!important}
  .page-header .shared-nav{grid-column:1;grid-row:1;justify-self:start;font:500 12px 'DM Sans';letter-spacing:.06em}
  .page-header .shared-actions{grid-column:3;grid-row:1;justify-self:end}
 }
+
+/* Feature photo fills its block edge to edge; anchored at the top so the head is never cut */
+.feature-story__image::before{display:none}
+.feature-story .feature-photo{object-fit:cover!important;object-position:center top!important;transform:none!important;height:100%!important}
+/* Desktop: the photo box takes the photo's own 4:5 shape at screen height, so the whole look shows head to toe */
+@media(min-width:861px){
+ .feature-story{grid-template-columns:auto 1fr!important;min-height:0!important}
+ .feature-story__image{height:min(calc(100svh - 76px),920px);min-height:520px!important;aspect-ratio:4/5;width:auto}
+}
