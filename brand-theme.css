@@ -1,0 +1,21 @@
+/* RIVANE palette: warm stone, black and white. */
+html:root{--paper:#fff;--bone:#f3eae1;--line:#e2d4c7;--ink:#111;--muted:#655c55;--accent:#b48d65;--night:#0a0a0a}
+body{background:#fff;color:var(--ink)}
+.site-header,.site-header.scrolled,.site-header:not(.scrolled),.page-header{background:#fff!important;color:#111!important;border-color:var(--line)!important}
+.page-main,.products-section,.shop-section,.journal-section{background:#fff!important;color:#111}
+.announcement,.ticker,.values,.feature-story,.rivane-footer{background:#0a0a0a!important;color:#fff!important}
+.newsletter{background:#f3eae1!important;color:#111!important;border-color:#dfcbb9!important}
+.cart-summary,.checkout-notice,.shared-dialog,.info-dialog,.shared-mobile-nav,.drawer,.search-panel,.mobile-menu{background:#f6eee7!important;color:#111}
+.section-heading .eyebrow,.page-intro .eyebrow,.newsletter .eyebrow{color:#75583e!important}
+.hero__copy .eyebrow,.feature-story .eyebrow,.values .eyebrow{color:#e0c7af!important}
+.button--dark,.filter.active,.size-option input:checked+span{background:#111!important;color:#fff!important}
+.button--dark:hover{background:#433126!important}
+.button--light{background:#fff!important;color:#111!important}
+.catalogue-controls,.detail-links,.cart-line,.page-header,.site-header{border-color:var(--line)!important}
+.gallery-controls button[aria-pressed=true]{border-color:#946e4b}
+.gallery-controls button:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:#79553a}
+.rivane-footer__masthead,.rivane-footer__bottom{border-color:#5a4639!important}
+.rivane-footer__tagline span,.rivane-footer__index,.rivane-footer__soon{color:#d5b79d!important}
+::selection{background:#dbc2aa;color:#111}
+.scroll-progress{display:none!important}
+
