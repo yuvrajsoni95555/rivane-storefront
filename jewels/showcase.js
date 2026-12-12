@@ -1,0 +1,196 @@
+(()=>{
+'use strict';
+const base = new URL('.',document.currentScript.src || location.href);
+const preview = window.RIVANE_PREVIEW;
+const url = file => preview ? preview.assets[file] : new URL(file,base).href;
+const number = i => String(i+1).padStart(2,'0');
+// Each scene has independent transparent artwork, background and copy.
+const collection = [
+ ['facet-link','FACET','Facet Link Bracelet','Bevelled links catch the light along a single row of clear accents.','Bracelet','Graphite'],
+ ['rose-weave','WEAVE','Rose Weave Bracelet','Rose-toned bars weave through three rows of open, stepped links.','Bracelet','Ivory'],
+ ['mint-spiral','SPIRAL','Mint Spiral Brooch','A mint-green centre sits at the foot of a gold-edged spiral.','Brooch','Midnight'],
+ ['berry-spiral','BERRY','Berry Shell Brooch','Curved gold-toned ribs frame alternating rows of pink and violet.','Brooch','Mulberry'],
+ ['lagoon-spiral','TIDE','Lagoon Shell Brooch','A sea-green centre and fine curved claws emerge from a ridged shell.','Brooch','Lagoon'],
+ ['lion','LION','Lion Brooch','Ruby-red eyes, a pavé face and a sweeping gold-toned mane.','Brooch','Garnet'],
+ ['canary','CANARY','Canary Cufflinks','Clear baguettes trace all eight sides of each canary-yellow centre stone.','Cufflinks','Midnight Blue']
+].map(([slug,word,name,desc,kind,tone],i)=>{
+ const src=number(i)+'-'+slug;
+ return {slug,word,name,desc,kind,tone,src:url(src+'.webp'),room:url(src+'-room.webp')};
+});
+const N=collection.length, total=number(N-1);
+class RivaneJewels extends HTMLElement{
+ constructor(){super();this.attachShadow({mode:'open'})}
+ connectedCallback(){
+   const root=this.shadowRoot;
+   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=seven-1')+'">';
+   this.active=-1;this.frame=0;
+   this.style.setProperty('--track-size', (100 + 112.5*(N-1))+'svh');
+   this.motion=matchMedia('(prefers-reduced-motion: reduce)');
+   this.banner=this.hasAttribute('banner');
+   this.events=new AbortController();
+   const listen=(node,type,fn,options={})=>node.addEventListener(type,fn,{...options,signal:this.events.signal});
+   const find=q=>root.querySelector(q);
+   this.find=find;
+   root.innerHTML=style+`
+    <div class="track" role="region" aria-label="The RIVANE jewellery edit">
+      <div class="stage">
+       ${collection.map((p,i)=>`<section class="scene s${i+1}" aria-label="${p.name}, piece ${i+1} of ${N}" style="opacity:${i?0:1}" ${i?'inert aria-hidden="true"':''}>
+          <img class="room" alt="" draggable="false" src="${p.room}" fetchpriority="${i?'low':'high'}">
+          <div class="wash"></div><div class="word" aria-hidden="true">${p.word}</div>
+          <img class="piece" src="${p.src}" alt="${p.name}" draggable="false" fetchpriority="${i?'low':'high'}">
+          <div class="count micro">${number(i)} <span>/ ${total}</span></div>
+          <div class="copy">
+           <p class="kicker">The Rivane Edit / ${number(i)}</p>
+           <h2>${p.name}</h2>
+           <p class="desc">${p.desc}</p>
+           <button type="button" class="discover" data-detail="${i}" aria-label="Discover ${p.name}">Discover <span class="arrow" aria-hidden="true">↗</span></button>
+          </div>
+          <p class="side micro">${p.kind}<br>${p.tone} / ${number(i)}</p>
+       </section>`).join('')}
+       <nav aria-label="Choose a piece">${collection.map((p,i)=>`<button type="button" data-go="${i}" aria-label="Go to ${p.name}"></button>`).join('')}</nav>
+       <button class="hint micro" data-step="1">Scroll to explore <span aria-hidden="true">↓</span></button>
+      </div>
+    </div>
+    <section class="list" id="all" aria-labelledby="all-title">
+     <p class="kicker">01 — ${total} &nbsp; / &nbsp; The full edit</p>
+     <h2 class="list-title" id="all-title">The <i>collection.</i></h2>
+     <div class="grid">${collection.map((p,i)=>`<button class="card" type="button" data-detail="${i}"><span class="thumb"><img alt="" loading="lazy" src="${p.src}"></span><span class="card-name">${p.name}<span class="arrow" aria-hidden="true">↗</span></span><span class="index-label">No. ${number(i)} / ${p.kind}</span></button>`).join('')}</div>
+     <button type="button" class="back" data-go="0">Back to the edit <span aria-hidden="true">↑</span></button>
+    </section>
+    <dialog aria-labelledby="product-title">
+     <div class="detail-header"><span class="micro">RIVANE &nbsp; / &nbsp; A closer look</span><button type="button" class="close" aria-label="Close details">×</button></div>
+     <div class="focus">
+      <button class="zoom" type="button" aria-label="Zoom image" aria-pressed="false"><img alt=""></button>
+      <div class="detail-copy">
+       <p class="kicker"></p><h2 id="product-title"></h2><p class="body"></p>
+       <div class="tools"><button type="button" data-surface="light">Ivory</button><button type="button" data-surface="dark">Black</button>${preview?'<button type="button" data-surface="original">Original photo</button>':''}</div>
+       <p class="foot">Select the image to zoom in.</p>
+       ${preview?'<p class="foot">AI-edited preview. Check the setting and link pattern against the original before listing.</p>':''}
+      </div>
+     </div>
+    </dialog>`;
+   this.track=find('.track');this.stage=find('.stage');this.dialog=find('dialog');
+   listen(this.stage,'transitionend',e=>{
+     if(e.propertyName==='opacity'&&e.target.matches('.scene')&&e.target.getAttribute('aria-hidden')==='true')e.target.style.visibility='hidden';
+   });
+   this.layers=[...root.querySelectorAll('.scene')].map(scene=>({scene,room:scene.querySelector('.room'),piece:scene.querySelector('.piece'),word:scene.querySelector('.word'),copy:scene.querySelector('.copy')}));
+   this.buttons=[...root.querySelectorAll('[data-go]:not(.back)')];
+   this.hint=find('.hint');
+   const zoom=find('.zoom');
+   const surface=name=>{
+     zoom.classList.remove('big');zoom.setAttribute('aria-pressed','false');
+     zoom.classList.toggle('dark',name==='dark');zoom.style.removeProperty('--origin');
+     const pic=find('.zoom img');
+     pic.src=name==='original'?preview.refs[Math.min(this.index,3)]:collection[this.index].src;
+     pic.alt=collection[this.index].name+(name==='original'?' — original photo':'');
+     for(const b of root.querySelectorAll('[data-surface]'))b.setAttribute('aria-pressed',String(b.dataset.surface===name));
+   };
+   listen(root,'click',e=>{
+    if(e.target===this.dialog){this.dialog.close();return}
+    const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-go'))return this.go(Number(b.dataset.go),b.classList.contains('back'));
+    if(b===this.hint){if(this.active===N-1)this.all();else this.go(this.active+1);return}
+    if(b.classList.contains('close')){this.dialog.close();return}
+    if(b===zoom){
+      const rect=zoom.getBoundingClientRect();
+      zoom.style.setProperty('--origin',e.detail?((e.clientX-rect.left)/rect.width*100)+'% '+((e.clientY-rect.top)/rect.height*100)+'%':'center');
+      zoom.setAttribute('aria-pressed',String(zoom.classList.toggle('big')));return
+    }
+    if(b.dataset.surface){surface(b.dataset.surface);return}
+    if(b.dataset.detail===undefined)return;
+    this.index=Number(b.dataset.detail);const p=collection[this.index];
+    find('.detail-copy .kicker').textContent=p.kind+' / '+number(this.index);
+    find('#product-title').textContent=p.name;find('.body').textContent=p.desc;
+    const original=find('[data-surface=original]');if(original)original.hidden=this.index>=5;
+    surface('light');this.savedOverflow=document.documentElement.style.overflow;
+    document.documentElement.style.overflow='hidden';this.dialog.showModal();this.dialog.scrollTop=0;
+   });
+   listen(this.dialog,'close',()=>{document.documentElement.style.overflow=this.savedOverflow||'';this.requestPaint()});
+   listen(zoom,'pointermove',e=>{
+    if(!zoom.classList.contains('big')||e.pointerType!=='mouse')return;
+    const r=zoom.getBoundingClientRect();zoom.style.setProperty('--origin',((e.clientX-r.left)/r.width*100)+'% '+((e.clientY-r.top)/r.height*100)+'%');
+   });
+   let start=null;
+   listen(this.stage,'pointerdown',e=>{if(!e.target.closest('button')&&e.isPrimary){start=[e.clientX,e.clientY];this.stage.setPointerCapture(e.pointerId)}});
+   listen(this.stage,'pointercancel',()=>start=null);
+   listen(this.stage,'pointerup',e=>{
+     if(!start)return;
+     const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;
+     if(Math.abs(dx)>52&&Math.abs(dx)>Math.abs(dy)*1.25)this.go(this.active+(dx<0?1:-1));
+   });
+   listen(window,'keydown',e=>{
+    if(e.defaultPrevented||this.dialog.open||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
+    const r=this.stage.getBoundingClientRect();
+    if(r.top>innerHeight*.4||r.bottom<innerHeight*.6)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();this.go(this.active+(e.key==='ArrowRight'?1:-1))}
+   });
+   this.header=document.querySelector('[data-rivane-header],.page-header');
+   const size=()=>{this.bar=this.header?this.header.getBoundingClientRect().height:0;this.style.setProperty('--bar',this.bar+'px');this.requestPaint()};
+   this.resize=new ResizeObserver(size);if(this.header)this.resize.observe(this.header);this.resize.observe(this.track);
+   listen(window,'resize',size,{passive:true});listen(window,'scroll',()=>this.requestPaint(),{passive:true});
+   listen(this.motion,'change',()=>this.requestPaint());size();this.paint();
+   const openSection=()=>{
+     if(location.hash==='#collection'){this.all();return}
+     const slug=location.hash.slice(1);
+     const i=collection.findIndex(p=>p.slug===slug||(slug==='cufflinks'&&p.kind==='Cufflinks'));
+     if(i>=0)this.go(i);
+   };
+   listen(window,'hashchange',openSection);
+   if(location.hash){
+     if(document.readyState==='complete')openSection();
+     else listen(window,'load',openSection,{once:true});
+   }
+ }
+ disconnectedCallback(){
+   if(this.dialog.open)document.documentElement.style.overflow=this.savedOverflow||'';
+   this.events.abort();this.resize.disconnect();cancelAnimationFrame(this.frame);cancelAnimationFrame(this.animation);
+ }
+ requestPaint(){
+   if(this.frame)return;
+   this.frame=requestAnimationFrame(()=>{this.frame=0;this.paint()});
+ }
+ all(){window.scrollTo({top:scrollY+this.find('.list').getBoundingClientRect().top-this.bar,behavior:this.motion.matches?'instant':'smooth'})}
+ go(i,back=false){
+   i=Math.max(0,Math.min(N-1,i));
+   if(this.banner){
+    if(back)window.scrollTo({top:0,behavior:'instant'});
+    this.slide=i;this.paint();return;
+   }
+   const span=Math.max(1,this.track.getBoundingClientRect().height-this.stage.offsetHeight);
+   const y=scrollY+this.track.getBoundingClientRect().top-this.bar+span*i/(N-1);
+   window.scrollTo({top:Math.max(0,y),behavior:this.motion.matches||Math.abs(this.active-i)>1?'instant':'smooth'});
+ }
+ mode(banner){
+   const was=this.active;this.banner=banner;this.slide=was;
+   this.toggleAttribute('banner',banner);cancelAnimationFrame(this.animation);
+   window.scrollTo({top:0,behavior:'instant'});
+   if(!banner){this.active=-1;this.go(was)}
+   this.paint();
+ }
+ paint(){
+   const r=this.track.getBoundingClientRect(),span=Math.max(1,r.height-this.stage.offsetHeight);
+   const pos=this.banner?(this.slide||0):Math.max(0,Math.min(N-1,(this.bar-r.top)/span*(N-1)));
+   const active=Math.round(pos);
+   const reduced=this.motion.matches;
+   this.layers.forEach(({scene,room,piece,word,copy},i)=>{
+    if(this.active!==active){
+     const now=i===active,was=i===this.active;
+     scene.style.zIndex=now?2:was?1:0;
+     scene.style.visibility=now||(!reduced&&was)?'visible':'hidden';
+     scene.style.transition=reduced||this.active<0?'none':now?'opacity 460ms cubic-bezier(.22,.55,.2,1)':'opacity 150ms linear 325ms';
+     scene.style.opacity=now?1:0;
+    }
+    if(i===active||Math.abs(pos-i)<1){
+     const d=reduced?0:pos-i;
+     room.style.transform='scale(1.055) translateY('+(d*1.1)+'%)';
+     piece.style.transform='translate3d(-50%,calc(-50% - '+(d*22)+'px),0) scale('+(1-Math.min(1,Math.abs(d))*.025)+')';
+     word.style.transform='translate3d(-50%,calc(-50% + '+(d*12)+'px),0)';
+     copy.style.transform='translateY('+(-d*12)+'px)';
+    }
+    if(this.active!==active){scene.inert=i!==active;scene.setAttribute('aria-hidden',String(i!==active));this.buttons[i].setAttribute('aria-current',String(i===active))}
+   });
+   if(this.active!==active){this.hint.firstChild.textContent=active===N-1?'All pieces ':active===0?'Scroll to explore ':'Next piece ';this.active=active}
+ }
+}
+if(!customElements.get('rivane-jewels'))customElements.define('rivane-jewels',RivaneJewels);
+})();

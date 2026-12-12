@@ -1,4 +1,4 @@
-/* Shop by category: Men's Clothing and the upcoming Jewellery line. Uses the brand-theme palette. */
+/* Shop by category: Men's Clothing and Jewellery. Uses the brand-theme palette. */
 .categories{padding:clamp(70px,9vw,120px) 4vw clamp(30px,4vw,50px);background:#fff}
 .categories__grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .category-card{position:relative;display:flex;align-items:flex-end;min-height:clamp(260px,24vw,360px);overflow:hidden;text-decoration:none;color:var(--ink,#111);background:var(--bone,#f3eae1)}
@@ -32,3 +32,7 @@
  .category-card img{width:52%}
  .category-card__copy strong{font-size:30px}
 }
+
+.jewellery-footer{background:#181816;color:#eeeae2;padding:35px clamp(24px,7vw,110px);display:flex;justify-content:space-between;gap:20px;align-items:center;font-size:10px;letter-spacing:.12em}
+.jewellery-footer>a:first-child{font-size:22px;letter-spacing:.1em}
+@media(max-width:700px){.jewellery-footer{align-items:flex-start;flex-direction:column}}
