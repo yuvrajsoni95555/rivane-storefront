@@ -28,7 +28,7 @@
  }
 
  /* Scroll reveals with a small stagger per batch. */
- const reveals='.product-card,.values__list article,.feature-story__image,.feature-story__copy>:not(h2),.section-heading>:not(div),.section-heading .eyebrow,.cart-line,.cart-summary,.rivane-footer__main>*,.detail-copy>:not(h1),.page-intro>:not(h1),.newsletter-form,.post-card,.post-hero,.post-body>*,.post-aside,.policy-summary p,.contact-card,.about-intro>*,.about-figure,.about-pillars article,.about-promise,.checkout-form>label,.related .eyebrow,.order-card,.info-page p,.catalogue-controls';
+ const reveals='.category-card,.product-card,.values__list article,.feature-story__image,.feature-story__copy>:not(h2),.section-heading>:not(div),.section-heading .eyebrow,.cart-line,.cart-summary,.rivane-footer__main>*,.detail-copy>:not(h1),.page-intro>:not(h1),.newsletter-form,.post-card,.post-hero,.post-body>*,.post-aside,.policy-summary p,.contact-card,.about-intro>*,.about-figure,.about-pillars article,.about-promise,.checkout-form>label,.related .eyebrow,.order-card,.info-page p,.catalogue-controls';
  const io=new IntersectionObserver(entries=>{let n=0;entries.forEach(en=>{if(!en.isIntersecting)return;en.target.style.setProperty('--d',`${Math.min(n++,6)*80}ms`);en.target.classList.add('in');io.unobserve(en.target);});},{rootMargin:'0px 0px -8% 0px',threshold:.08});
  function scan(scope){
   if(scope.nodeType!==1)return;

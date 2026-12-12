@@ -1,0 +1,34 @@
+/* Shop by category: Men's Clothing and the upcoming Jewellery line. Uses the brand-theme palette. */
+.categories{padding:clamp(70px,9vw,120px) 4vw clamp(30px,4vw,50px);background:#fff}
+.categories__grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.category-card{position:relative;display:flex;align-items:flex-end;min-height:clamp(260px,24vw,360px);overflow:hidden;text-decoration:none;color:var(--ink,#111);background:var(--bone,#f3eae1)}
+.category-card img{position:absolute;top:0;right:0;width:58%;height:100%;object-fit:cover;object-position:center 12%;transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+.category-card--clothing::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--bone,#f3eae1) 40%,#f3eae100 58%)}
+.category-card--jewellery{color:#fff;background:radial-gradient(circle at 78% 30%,#3a3a38 0%,#1a1a19 45%,#0a0a0a 100%)}
+.category-card__copy{position:relative;z-index:1;padding:0 6% 11%}
+.category-card__copy strong{display:block;font-size:clamp(32px,3.4vw,52px);line-height:.95;font-weight:500;letter-spacing:-.04em;text-transform:uppercase;margin-bottom:20px}
+.category-card__copy em{display:inline-block;font:500 11px 'DM Sans',Arial,sans-serif;font-style:normal;letter-spacing:.2em;text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid currentColor}
+.category-card__copy em span{display:inline-block;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.category-card:hover img{transform:scale(1.05)}
+.category-card:hover .category-card__copy em span{transform:translate(4px,-4px)}
+.category-card__badge{position:absolute;z-index:1;top:20px;right:20px;border:1px solid #ffffff80;padding:5px 10px;font:600 9px 'DM Sans',Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.category-card:focus-visible{outline:2px solid var(--ink,#111);outline-offset:4px}
+
+/* NEW tag on the Jewellery menu link */
+.nav-new{position:relative}
+.nav-new small{position:absolute;left:50%;top:-15px;transform:translateX(-50%);background:var(--ink,#111);color:#fff;border-radius:3px;padding:2px 5px;font:600 7px 'DM Sans',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
+
+/* Motion: a slow light moves across the jewellery card (skipped for reduced motion) */
+@media (prefers-reduced-motion:no-preference){
+ .category-card--jewellery::before{content:'';position:absolute;inset:-40%;background:radial-gradient(circle,#ffffff1f 0%,#fff0 45%);animation:jewel-glint 9s ease-in-out infinite alternate;pointer-events:none}
+ @keyframes jewel-glint{from{transform:translate(-30%,-10%)}to{transform:translate(35%,15%)}}
+}
+
+@media(max-width:860px){
+ .categories{padding:60px 16px 20px}
+ .categories__grid{grid-template-columns:1fr}
+ .category-card--jewellery{order:-1}
+ .category-card{min-height:230px}
+ .category-card img{width:52%}
+ .category-card__copy strong{font-size:30px}
+}
