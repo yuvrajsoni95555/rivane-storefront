@@ -8,7 +8,7 @@ button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offs
 button:hover .arrow{transform:translate(2px,-2px)}
 img{display:block;user-select:none;-webkit-user-drag:none}
 [hidden]{display:none!important}
-.track{position:relative;height:calc(550vh - var(--bar));height:calc(var(--track-size,550svh) - var(--bar))}
+.track{position:relative;height:calc(662.5vh - var(--bar));height:calc(var(--track-size,662.5svh) - var(--bar))}
 .stage{isolation:isolate;overflow:hidden;position:sticky;top:var(--bar);height:calc(var(--vh) - var(--bar));background:#1b1b19;color:#fff;touch-action:pan-y pinch-zoom;user-select:none}
 .scene,.room,.wash{position:absolute;inset:0}
 .scene{overflow:hidden;background:#211e1c;isolation:isolate}
@@ -43,7 +43,7 @@ nav button[aria-current=true]:before,nav button:hover:before{background:white;wi
 .list{padding:6vw var(--edge) 7vw;background:#f8f7f3}
 .list-title{font-size:clamp(40px,5vw,86px);line-height:.98;letter-spacing:-.067em;font-weight:500;margin:18px 0 3vw}
 .list-title i{font-family:Georgia,serif;font-weight:400}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.3vw}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.3vw}
 .card{text-align:left;align-self:start}
 .thumb{display:grid;place-items:center;aspect-ratio:4/5;background:#eceae6;overflow:hidden;margin:0 0 15px}
 .thumb img{width:89%;height:100%;max-height:18vw;object-fit:contain;transition:transform .5s ease;filter:drop-shadow(0 9px 7px #1f150c1a)}
@@ -146,4 +146,27 @@ dialog::backdrop{background:#090807b8}
 @media(min-width:701px) and (max-width:1050px){
  .canary .piece{width:49%;left:56%}
  .canary .copy{width:26%}
+}
+
+.radiant{--w:59%;--h:65%}
+.radiant .piece{top:41%;filter:drop-shadow(0 5px 3px #0007) drop-shadow(4px 15px 15px #0005)}
+.radiant .word{font-size:min(15vw,28vh);color:#edf0fa70;letter-spacing:-.055em;top:41%}
+.radiant .room{object-position:85% center}
+@media(min-width:701px){
+ .grid{row-gap:36px}
+ .thumb img{max-height:28vw}
+ .radiant .copy{width:28%}
+ .radiant .desc{max-width:36ch}
+}
+@media(min-width:701px) and (max-width:1070px){
+ .radiant .piece{top:37%;left:54%;width:62%}
+ .radiant .copy{width:39%}
+}
+@media(max-width:700px){
+ .radiant .piece{width:91%;height:44%;top:33%;left:49%}
+ .radiant .word{font-size:20vw;top:33%}
+ .radiant .room{object-position:94% center}
+ .radiant .copy{width:90%}
+ .radiant .copy h2{font-size:clamp(25px,7.3vw,38px)}
+ .radiant .desc{max-width:36ch}
 }
