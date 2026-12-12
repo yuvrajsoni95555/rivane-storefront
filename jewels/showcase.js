@@ -6,15 +6,13 @@ const url = file => preview ? preview.assets[file] : new URL(file,base).href;
 const number = i => String(i+1).padStart(2,'0');
 // Each scene has independent transparent artwork, background and copy.
 const collection = [
- ['facet-link','FACET','Facet Link Bracelet','Bevelled links catch the light along a single row of clear accents.','Bracelet','Graphite'],
- ['rose-weave','WEAVE','Rose Weave Bracelet','Rose-toned bars weave through three rows of open, stepped links.','Bracelet','Ivory'],
- ['mint-spiral','SPIRAL','Mint Spiral Brooch','A mint-green centre sits at the foot of a gold-edged spiral.','Brooch','Midnight'],
- ['berry-spiral','BERRY','Berry Shell Brooch','Curved gold-toned ribs frame alternating rows of pink and violet.','Brooch','Mulberry'],
- ['lagoon-spiral','TIDE','Lagoon Shell Brooch','A sea-green centre and fine curved claws emerge from a ridged shell.','Brooch','Lagoon'],
- ['lion','LION','Lion Brooch','Ruby-red eyes, a pavé face and a sweeping gold-toned mane.','Brooch','Garnet'],
- ['canary','CANARY','Canary Cufflinks','Clear baguettes trace all eight sides of each canary-yellow centre stone.','Cufflinks','Midnight Blue']
-].map(([slug,word,name,desc,kind,tone],i)=>{
- const src=number(i)+'-'+slug;
+ ['02-rose-weave','WEAVE','Rose Weave Bracelet','Rose-toned bars weave through three rows of open, stepped links.','Bracelet','Ivory'],
+ ['04-berry-spiral','BERRY','Berry Shell Brooch','Curved gold-toned ribs frame alternating rows of pink and violet.','Brooch','Mulberry'],
+ ['05-lagoon-spiral','TIDE','Lagoon Shell Brooch','A sea-green centre and fine curved claws emerge from a ridged shell.','Brooch','Lagoon'],
+ ['06-lion','LION','Lion Brooch','Ruby-red eyes, a pavé face and a sweeping gold-toned mane.','Brooch','Garnet'],
+ ['07-canary','CANARY','Canary Cufflinks','Clear baguettes trace all eight sides of each canary-yellow centre stone.','Cufflinks','Midnight Blue']
+].map(([src,word,name,desc,kind,tone])=>{
+ const slug=src.slice(3);
  return {slug,word,name,desc,kind,tone,src:url(src+'.webp'),room:url(src+'-room.webp')};
 });
 const N=collection.length, total=number(N-1);
@@ -22,7 +20,7 @@ class RivaneJewels extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'})}
  connectedCallback(){
    const root=this.shadowRoot;
-   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=seven-1')+'">';
+   const style=preview?'<style>'+preview.css+'</style>':'<link rel="stylesheet" href="'+url('showcase.css?v=edit-5b')+'">';
    this.active=-1;this.frame=0;
    this.style.setProperty('--track-size', (100 + 112.5*(N-1))+'svh');
    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,7 +32,7 @@ class RivaneJewels extends HTMLElement{
    root.innerHTML=style+`
     <div class="track" role="region" aria-label="The RIVANE jewellery edit">
       <div class="stage">
-       ${collection.map((p,i)=>`<section class="scene s${i+1}" aria-label="${p.name}, piece ${i+1} of ${N}" style="opacity:${i?0:1}" ${i?'inert aria-hidden="true"':''}>
+       ${collection.map((p,i)=>`<section class="scene ${p.slug}" aria-label="${p.name}, piece ${i+1} of ${N}" style="opacity:${i?0:1}" ${i?'inert aria-hidden="true"':''}>
           <img class="room" alt="" draggable="false" src="${p.room}" fetchpriority="${i?'low':'high'}">
           <div class="wash"></div><div class="word" aria-hidden="true">${p.word}</div>
           <img class="piece" src="${p.src}" alt="${p.name}" draggable="false" fetchpriority="${i?'low':'high'}">
@@ -81,7 +79,7 @@ class RivaneJewels extends HTMLElement{
      zoom.classList.remove('big');zoom.setAttribute('aria-pressed','false');
      zoom.classList.toggle('dark',name==='dark');zoom.style.removeProperty('--origin');
      const pic=find('.zoom img');
-     pic.src=name==='original'?preview.refs[Math.min(this.index,3)]:collection[this.index].src;
+     pic.src=name==='original'?preview.refs[collection[this.index].slug]:collection[this.index].src;
      pic.alt=collection[this.index].name+(name==='original'?' — original photo':'');
      for(const b of root.querySelectorAll('[data-surface]'))b.setAttribute('aria-pressed',String(b.dataset.surface===name));
    };
@@ -101,7 +99,7 @@ class RivaneJewels extends HTMLElement{
     this.index=Number(b.dataset.detail);const p=collection[this.index];
     find('.detail-copy .kicker').textContent=p.kind+' / '+number(this.index);
     find('#product-title').textContent=p.name;find('.body').textContent=p.desc;
-    const original=find('[data-surface=original]');if(original)original.hidden=this.index>=5;
+    const original=find('[data-surface=original]');if(original)original.hidden=!preview.refs[p.slug];
     surface('light');this.savedOverflow=document.documentElement.style.overflow;
     document.documentElement.style.overflow='hidden';this.dialog.showModal();this.dialog.scrollTop=0;
    });
